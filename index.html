@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YAPONA MAMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Playfair Display for Elegance) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b; /* zinc-950 */
+            color: #f4f4f5; /* zinc-100 */
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom Glowing Effects */
+        .glow-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .glow-text-red {
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+        }
+        /* Sakura falling animation */
+        .sakura-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+        .petal {
+            position: absolute;
+            background: linear-gradient(135deg, #ffb7c5, #ffa6c9);
+            border-radius: 150% 0 150% 150%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-10%) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(100px);
+                opacity: 0;
+            }
+        }
+        /* Hide scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ef4444;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="relative overflow-x-hidden">
+
+    <!-- Falling Sakura Petals Background -->
+    <div class="sakura-container" id="sakura-container"></div>
+
+    <!-- Notification Toast System -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center glow-red transition-transform group-hover:rotate-12 duration-300">
+                    <span class="text-white font-bold text-xl">桜</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold uppercase tracking-wider text-white font-serif">YAPONA MAMA</span>
+                    <span class="text-xs text-red-500 tracking-widest font-medium">SUSHI VASSABI</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8">
+                <a href="#about" class="text-sm font-medium text-zinc-300 hover:text-red-500 transition-colors">Биз ҳақимизда</a>
+                <a href="#menu" class="text-sm font-medium text-zinc-300 hover:text-red-500 transition-colors">Меню</a>
+                <a href="#builder" class="text-sm font-medium text-red-400 hover:text-red-500 transition-colors flex items-center gap-1">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                    </span>
+                    Ўз роллингни ярат
+                </a>
+                <a href="#reservation" class="text-sm font-medium text-zinc-300 hover:text-red-500 transition-colors">Стол банд қилиш</a>
+                <a href="#contact" class="text-sm font-medium text-zinc-300 hover:text-red-500 transition-colors">Алоқа</a>
+            </nav>
+
+            <!-- Actions (Cart & CTA) -->
+            <div class="flex items-center gap-4">
+                <!-- Shopping Cart Trigger -->
+                <button onclick="toggleCart()" class="relative p-2.5 rounded-full bg-zinc-900 border border-zinc-800 hover:border-red-500/50 hover:bg-zinc-800/50 text-zinc-300 hover:text-red-500 transition-all duration-300" aria-label="Саватча">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-zinc-950 scale-0 transition-transform duration-300">0</span>
+                </button>
+
+                <!-- Reservation Button -->
+                <a href="#reservation" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 shadow-lg shadow-red-900/30 hover:shadow-red-900/50 transition-all duration-300 border border-red-500/20">
+                    Стол буюртма қилиш
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors">
+                    <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-zinc-800 bg-zinc-950 px-4 py-4 flex flex-col gap-4">
+            <a href="#about" onclick="toggleMobileMenu()" class="text-base font-medium text-zinc-300 hover:text-red-500 py-1">Биз ҳақимизда</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="text-base font-medium text-zinc-300 hover:text-red-500 py-1">Меню</a>
+            <a href="#builder" onclick="toggleMobileMenu()" class="text-base font-medium text-red-400 hover:text-red-500 py-1 flex items-center gap-2">
+                <span>Ўз роллингни ярат</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-400 rounded-full">Янги</span>
+            </a>
+            <a href="#reservation" onclick="toggleMobileMenu()" class="text-base font-medium text-zinc-300 hover:text-red-500 py-1">Стол банд қилиш</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="text-base font-medium text-zinc-300 hover:text-red-500 py-1">Алоқа</a>
+            <a href="#reservation" onclick="toggleMobileMenu()" class="w-full text-center py-3 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-700">
+                Стол буюртма қилиш
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-[calc(100vh-80px)] flex items-center justify-center py-20 overflow-hidden">
+        <!-- Background decorative elements -->
+        <div class="absolute top-1/4 left-10 w-96 h-96 bg-red-900/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-amber-900/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-20">
+            <!-- Text Content -->
+            <div class="lg:col-span-7 flex flex-col space-y-8 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 self-center lg:self-start px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold tracking-wider uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                    Тошкентдаги Энг мазали Суши Бар
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold font-serif text-white leading-tight">
+                    Ҳақиқий Япон <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 glow-text-red">Санъати ва Таъми</span>
+                </h1>
+                <p class="text-zinc-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    Премиум синфдаги балиқ ва янги масаллиқлар, маҳоратли шеф-ошпазларимизнинг нозик қўлларидан чиққан дурдоналар. Энди сиз ўз суши роллигизни ўзингиз ярата оласиз!
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-white bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 hover:scale-105 shadow-xl shadow-red-900/20 hover:shadow-red-900/40 transition-all duration-300 text-center">
+                        Меню билан танишиш
+                    </a>
+                    <a href="#builder" class="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-red-500/50 hover:bg-zinc-800/50 transition-all duration-300 text-center flex items-center justify-center gap-2">
+                        <i data-lucide="chef-hat" class="w-5 h-5 text-red-500"></i>
+                        Ролл яратувчи симулятор
+                    </a>
+                </div>
+
+                <!-- Small Stats/Features -->
+                <div class="grid grid-cols-3 gap-4 pt-8 border-t border-zinc-900 max-w-md mx-auto lg:mx-0">
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-bold text-white font-serif">100%</span>
+                        <span class="text-xs text-zinc-500">Янги Маҳсулотлар</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-bold text-white font-serif">15+</span>
+                        <span class="text-xs text-zinc-500">Тажрибали Шефлар</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl sm:text-3xl font-bold text-white font-serif">25 дақ</span>
+                        <span class="text-xs text-zinc-500">Тезкор Элтиб бериш</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Component / Floating Sushi Representation -->
+            <div class="lg:col-span-5 flex justify-center relative">
+                <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center animate-bounce-slow" style="animation: bounce 6s infinite ease-in-out;">
+                    <!-- Outer Decorative Circle -->
+                    <div class="absolute inset-0 rounded-full border border-dashed border-red-500/20 animate-spin" style="animation-duration: 40s;"></div>
+                    <div class="absolute -inset-4 rounded-full border border-zinc-800/30"></div>
+                    
+                    <!-- SVG Sushi Art (Creative and Modern Representation) -->
+                    <svg class="w-64 h-64 sm:w-80 sm:h-80 z-20 drop-shadow-2xl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Big Premium Roll in perspective -->
+                        <!-- Plate shadow -->
+                        <ellipse cx="100" cy="150" rx="70" ry="25" fill="#000000" fill-opacity="0.6"/>
+                        <!-- White Ceramic Plate -->
+                        <ellipse cx="100" cy="145" rx="70" ry="20" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+                        <ellipse cx="100" cy="142" rx="60" ry="15" fill="#09090b" stroke="#27272a" stroke-width="1"/>
+                        
+                        <!-- Salmon Roll -->
+                        <!-- Rice layer -->
+                        <path d="M60 110 C 60 90, 140 90, 140 110 L 140 135 C 140 145, 60 145, 60 135 Z" fill="#f4f4f5"/>
+                        <!-- Salmon top wrap -->
+                        <path d="M60 110 C 60 90, 140 90, 140 110 C 140 118, 60 118, 60 110 Z" fill="#f97316"/>
+                        <!-- Salmon stripes -->
+                        <path d="M70 100 C 75 105, 80 105, 85 100" stroke="#fecdd3" stroke-width="2" fill="none"/>
+                        <path d="M90 98 C 95 103, 100 103, 105 98" stroke="#fecdd3" stroke-width="2" fill="none"/>
+                        <path d="M110 98 C 115 103, 120 103, 125 98" stroke="#fecdd3" stroke-width="2" fill="none"/>
+                        
+                        <!-- Nori core inside -->
+                        <ellipse cx="100" cy="110" rx="28" ry="10" fill="#14532d"/>
+                        <!-- Rice inner filling ring -->
+                        <ellipse cx="100" cy="110" rx="25" ry="8" fill="#ffffff"/>
+                        <!-- Avocado & Salmon pieces -->
+                        <path d="M92 108 C 92 105, 102 105, 102 108 Z" fill="#22c55e"/>
+                        <path d="M100 112 C 100 108, 112 108, 112 112 Z" fill="#e11d48"/>
+                        <ellipse cx="98" cy="111" rx="4" ry="2" fill="#eab308"/>
+
+                        <!-- Soy Sauce Bowl near plate -->
+                        <ellipse cx="155" cy="155" rx="20" ry="8" fill="#18181b" stroke="#ef4444" stroke-width="1"/>
+                        <ellipse cx="155" cy="153" rx="16" ry="6" fill="#1c1917"/>
+                        
+                        <!-- Floating Chopsticks -->
+                        <g transform="rotate(-15, 100, 100)">
+                            <line x1="40" y1="50" x2="160" y2="45" stroke="#a1a1aa" stroke-width="5" stroke-linecap="round"/>
+                            <line x1="40" y1="62" x2="160" y2="52" stroke="#71717a" stroke-width="4" stroke-linecap="round"/>
+                            <!-- gold tip -->
+                            <line x1="40" y1="50" x2="55" y2="49.5" stroke="#fbbf24" stroke-width="5"/>
+                            <line x1="40" y1="62" x2="55" y2="61" stroke="#fbbf24" stroke-width="4"/>
+                        </g>
+                    </svg>
+
+                    <!-- Neon glowing light behind sushi -->
+                    <div class="absolute w-48 h-48 bg-gradient-to-tr from-red-500 to-amber-500 rounded-full filter blur-[50px] opacity-20 -z-10 animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section with Filters & Real-time Cart Interaction -->
+    <section id="menu" class="py-24 border-t border-zinc-900 bg-zinc-950 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="text-xs font-semibold uppercase tracking-widest text-red-500">Маҳорат маҳсули</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif text-white">Бизнинг Мазали Меню</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full"></div>
+                <p class="text-zinc-400">Шефларимиз томонидан севги ва эҳтиром билан тайёрланадиган ажойиб сушилар тоифаси.</p>
+            </div>
+
+            <!-- Categories Tabs -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button onclick="filterMenu('all')" id="tab-all" class="menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-red-600 text-white border border-red-600 transition-all duration-300">
+                    Барчаси
+                </button>
+                <button onclick="filterMenu('classic')" id="tab-classic" class="menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700 transition-all duration-300">
+                    Классик Роллар
+                </button>
+                <button onclick="filterMenu('premium')" id="tab-premium" class="menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700 transition-all duration-300">
+                    Иссиқ ва Премиум
+                </button>
+                <button onclick="filterMenu('nigiri')" id="tab-nigiri" class="menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700 transition-all duration-300">
+                    Суши ва Нигири
+                </button>
+                <button onclick="filterMenu('drinks')" id="tab-drinks" class="menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700 transition-all duration-300">
+                    Ичимликлар
+                </button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Menu items will be dynamically injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Feature: "Build Your Own Roll" Simulator -->
+    <section id="builder" class="py-24 bg-zinc-900/40 border-t border-b border-zinc-900 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="px-3 py-1 text-xs font-semibold bg-red-500/10 text-red-400 rounded-full uppercase tracking-wider">Супер Интерактив</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif text-white">Ўз Роллингни Ярат!</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full"></div>
+                <p class="text-zinc-400">Ролл асосини, ичидаги масаллиқларни ва устки безакларни танланг. Биз уни сиз учун тайёрлаб берамиз.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <!-- Customizer Panel Controls (Left) -->
+                <div class="lg:col-span-7 bg-zinc-950 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 space-y-8">
+                    <!-- Step 1: Wrap Base -->
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                            <h3 class="text-lg font-semibold text-white">Асос ва Плёнка (Nori/Soy wrap)</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <label class="relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-red-600 cursor-pointer hover:border-red-500 transition-all" id="label-base-nori">
+                                <input type="radio" name="base" value="nori" checked class="sr-only" onchange="updateBuilder()">
+                                <div>
+                                    <span class="font-semibold text-white block">Нори (Яшил ўсимлик)</span>
+                                    <span class="text-xs text-zinc-500">Классик япон усули</span>
+                                </div>
+                                <span class="text-sm font-semibold text-red-400 mt-2 block">+5 000 сўм</span>
+                            </label>
+                            <label class="relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-transparent cursor-pointer hover:border-zinc-800 transition-all" id="label-base-soy">
+                                <input type="radio" name="base" value="soy" class="sr-only" onchange="updateBuilder()">
+                                <div>
+                                    <span class="font-semibold text-white block">Маменори (Соя плёнкаси)</span>
+                                    <span class="text-xs text-zinc-500">Замонавий ва юмшоқ</span>
+                                </div>
+                                <span class="text-sm font-semibold text-red-400 mt-2 block">+8 000  сўм</span>
+                            </label>
+                            <label class="relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-transparent cursor-pointer hover:border-zinc-800 transition-all" id="label-base-cucumber">
+                                <input type="radio" name="base" value="cucumber" class="sr-only" onchange="updateBuilder()">
+                                <div>
+                                    <span class="font-semibold text-white block">Бодрингли қобиқ</span>
+                                    <span class="text-xs text-zinc-500">Янги ва енгил таъм</span>
+                                </div>
+                                <span class="text-sm font-semibold text-red-400 mt-2 block">+9 000 сўм</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Fillings -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                                <h3 class="text-lg font-semibold text-white">Масаллиқларни Танланг (Ичига)</h3>
+                            </div>
+                            <span class="text-xs text-zinc-500">Бир нечта танлаш мумкин</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <!-- Salmon -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="salmon" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Лосось балиғи</span>
+                                    <span class="text-xs text-zinc-500">+12 000 сўм</span>
+                                </div>
+                            </label>
+                            <!-- Tuna -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="tuna" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Тунец балиғи</span>
+                                    <span class="text-xs text-zinc-500">+14 000 сўм</span>
+                                </div>
+                            </label>
+                            <!-- Crab -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="crab" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Қисқичбақа</span>
+                                    <span class="text-xs text-zinc-500">+9 000 сўм</span>
+                                </div>
+                            </label>
+                            <!-- Avocado -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="avocado" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Авокадо</span>
+                                    <span class="text-xs text-zinc-500">+6 000 сўм</span>
+                                </div>
+                            </label>
+                            <!-- Cream Cheese -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="cheese" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Сливочный сыр</span>
+                                    <span class="text-xs text-zinc-500">+7 000 сўм</span>
+                                </div>
+                            </label>
+                            <!-- Cucumber -->
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 cursor-pointer transition-all">
+                                <input type="checkbox" name="fillings" value="cucumber" class="rounded text-red-600 focus:ring-red-500 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-zinc-200">Бодринг</span>
+                                    <span class="text-xs text-zinc-500">+4 000 сўм</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Toppings / Sauces -->
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+                            <h3 class="text-lg font-semibold text-white">Устки Безаклар ва Соуслар</h3>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer transition-all">
+                                <input type="checkbox" name="toppings" value="sesame" class="rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <span class="text-xs text-zinc-300">Кунжут (+2k)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer transition-all">
+                                <input type="checkbox" name="toppings" value="tobiko" class="rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <span class="text-xs text-zinc-300">Тобико икра (+6k)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer transition-all">
+                                <input type="checkbox" name="toppings" value="spicy" class="rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <span class="text-xs text-zinc-300">Спайси соус (+3k)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 cursor-pointer transition-all">
+                                <input type="checkbox" name="toppings" value="unagi" class="rounded text-amber-500 focus:ring-amber-400 focus:ring-offset-zinc-900" onchange="updateBuilder()">
+                                <span class="text-xs text-zinc-300">Унаги соус (+3k)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customizer Preview Visual and checkout (Right) -->
+                <div class="lg:col-span-5 bg-zinc-950 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between h-full space-y-8 sticky top-24">
+                    <div class="space-y-6">
+                        <h3 class="text-xl font-bold text-white text-center font-serif">Сизнинг Ноёб Роллингиз</h3>
+                        
+                        <!-- Visual representation screen of sushi buildup -->
+                        <div class="h-48 rounded-2xl bg-zinc-900/50 border border-zinc-800 flex items-center justify-center relative overflow-hidden">
+                            <!-- Background Light effect -->
+                            <div class="absolute inset-0 bg-radial-gradient from-zinc-800 to-transparent opacity-20"></div>
+                            
+                            <!-- Dynamically Drawn Sushi Roll Canvas/SVG based on selection -->
+                            <div class="relative w-40 h-40 flex items-center justify-center">
+                                <!-- Base Layer (Nori or Soy wrap) -->
+                                <div id="preview-base" class="absolute w-32 h-32 rounded-full border-[8px] border-emerald-950 bg-white transition-all duration-300"></div>
+                                <!-- Rice texture representation inside -->
+                                <div class="absolute w-[114px] h-[114px] rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden">
+                                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-zinc-900 via-zinc-400 to-zinc-900"></div>
+                                    
+                                    <!-- Dynamic Fillings represented inside -->
+                                    <div id="preview-filling-salmon" class="absolute w-12 h-12 bg-orange-500 rounded-full blur-[2px] opacity-0 transition-opacity duration-300"></div>
+                                    <div id="preview-filling-tuna" class="absolute w-10 h-10 bg-red-600 rounded-full blur-[1px] opacity-0 transition-opacity duration-300"></div>
+                                    <div id="preview-filling-crab" class="absolute w-8 h-8 bg-rose-200 rounded-full opacity-0 transition-opacity duration-300"></div>
+                                    <div id="preview-filling-cheese" class="absolute w-7 h-7 bg-yellow-50 rounded-full border border-yellow-200 opacity-0 transition-opacity duration-300"></div>
+                                    <div id="preview-filling-avocado" class="absolute w-6 h-12 bg-lime-500 rounded-full rotate-45 opacity-0 transition-opacity duration-300"></div>
+                                    <div id="preview-filling-cucumber" class="absolute w-12 h-4 bg-green-600 rounded-full -rotate-45 opacity-0 transition-opacity duration-300"></div>
+                                </div>
+                                <!-- Dynamic Topping elements on outer layer -->
+                                <div id="preview-topping-sesame" class="absolute inset-0 border border-zinc-950 rounded-full pointer-events-none opacity-0 transition-all duration-300 scale-95" style="border-style: dotted; border-width: 4px;"></div>
+                                <div id="preview-topping-tobiko" class="absolute w-32 h-32 rounded-full border-4 border-amber-500 opacity-0 transition-opacity duration-300 scale-105"></div>
+                                <div id="preview-topping-unagi" class="absolute w-[114px] h-[114px] rounded-full border-2 border-dashed border-yellow-900 opacity-0 transition-opacity duration-300"></div>
+                            </div>
+                        </div>
+
+                        <!-- Price Breakdown -->
+                        <div class="space-y-2 text-sm text-zinc-400 pt-4 border-t border-zinc-900">
+                            <div class="flex justify-between">
+                                <span>Асосий база:</span>
+                                <span id="breakdown-base" class="text-white">Нори (+5k сўм)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Ички масаллиқлар:</span>
+                                <span id="breakdown-fillings" class="text-white">Йўқ</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Қўшимча безак:</span>
+                                <span id="breakdown-toppings" class="text-white">Йўқ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 pt-6 border-t border-zinc-900">
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg font-medium text-zinc-300">Якуний нарх:</span>
+                            <span id="builder-total" class="text-2xl font-bold text-red-500 glow-text-red">15 000 сўм</span>
+                        </div>
+                        <button onclick="addBuiltRollToCart()" class="w-full py-4 rounded-full text-base font-semibold text-white bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 hover:shadow-lg hover:shadow-red-900/20 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2">
+                            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                            Ушбу роллни саватга қўшиш
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Table Reservation Section -->
+    <section id="reservation" class="py-24 border-t border-zinc-900 bg-zinc-950 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="text-xs font-semibold uppercase tracking-widest text-red-500">Завқланиш вақти</span>
+                <h2 class="text-3xl sm:text-4xl font-bold font-serif text-white">Интерактив Стол Банд Қилиш</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-red-600 to-amber-500 mx-auto rounded-full"></div>
+                <p class="text-zinc-400">Пастдаги ресторан заллари харитасидан ўз столингизни танланг ва банд қилинг.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <!-- Interactive Restaurant Layout Map (Left) -->
+                <div class="lg:col-span-7 bg-zinc-900/30 border border-zinc-800 rounded-3xl p-6 sm:p-8">
+                    <h3 class="text-lg font-semibold text-white mb-6 text-center">Ресторан заллари ва ойна томонлар харитаси</h3>
+                    
+                    <!-- Map visualization container -->
+                    <div class="relative w-full aspect-[4/3] bg-zinc-950 rounded-2xl border border-zinc-800/80 p-4 sm:p-6 flex flex-col justify-between">
+                        <!-- Top Window Side label -->
+                        <div class="flex justify-between text-[11px] tracking-wider text-zinc-500 uppercase border-b border-zinc-900 pb-2">
+                            <span>Шишали Ойна Томон (Ажойиб Манзара)</span>
+                            <span>Кўча томон</span>
+                        </div>
+
+                        <!-- Visual Grid Layout for Tables -->
+                        <div class="grid grid-cols-3 gap-6 my-auto">
+                            <!-- Table 1 -->
+                            <div onclick="selectTable(1)" id="table-1" class="table-elem flex flex-col items-center justify-center p-4 bg-zinc-900 border-2 border-red-500/20 rounded-2xl cursor-pointer hover:border-red-500 hover:bg-zinc-800/20 transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-400 mb-2">1</div>
+                                <span class="text-xs text-zinc-400">Ойна ёнида (2 киши)</span>
+                                <span class="text-[10px] mt-1 text-emerald-500 font-medium">Бўш</span>
+                            </div>
+                            <!-- Table 2 -->
+                            <div onclick="selectTable(2)" id="table-2" class="table-elem flex flex-col items-center justify-center p-4 bg-zinc-900 border-2 border-red-500/20 rounded-2xl cursor-pointer hover:border-red-500 hover:bg-zinc-800/20 transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-400 mb-2">2</div>
+                                <span class="text-xs text-zinc-400">Ойна ёнида (4 киши)</span>
+                                <span class="text-[10px] mt-1 text-emerald-500 font-medium">Бўш</span>
+                            </div>
+                            <!-- Table 3 (Reserved) -->
+                            <div class="flex flex-col items-center justify-center p-4 bg-zinc-900/40 border-2 border-zinc-800 rounded-2xl opacity-60 cursor-not-allowed">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-red-500 flex items-center justify-center text-xs font-bold text-red-500 mb-2">3</div>
+                                <span class="text-xs text-zinc-400">Махсус хона (6 киши)</span>
+                                <span class="text-[10px] mt-1 text-red-500 font-medium">Банд</span>
+                            </div>
+
+                            <!-- Table 4 -->
+                            <div onclick="selectTable(4)" id="table-4" class="table-elem flex flex-col items-center justify-center p-4 bg-zinc-900 border-2 border-red-500/20 rounded-2xl cursor-pointer hover:border-red-500 hover:bg-zinc-800/20 transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-400 mb-2">4</div>
+                                <span class="text-xs text-zinc-400">VIP зона (4 киши)</span>
+                                <span class="text-[10px] mt-1 text-emerald-500 font-medium">Бўш</span>
+                            </div>
+                            <!-- Table 5 (Reserved) -->
+                            <div class="flex flex-col items-center justify-center p-4 bg-zinc-900/40 border-2 border-zinc-800 rounded-2xl opacity-60 cursor-not-allowed">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-red-500 flex items-center justify-center text-xs font-bold text-red-500 mb-2">5</div>
+                                <span class="text-xs text-zinc-400">Ресторан маркази (2 к)</span>
+                                <span class="text-[10px] mt-1 text-red-500 font-medium">Банд</span>
+                            </div>
+                            <!-- Table 6 -->
+                            <div onclick="selectTable(6)" id="table-6" class="table-elem flex flex-col items-center justify-center p-4 bg-zinc-900 border-2 border-red-500/20 rounded-2xl cursor-pointer hover:border-red-500 hover:bg-zinc-800/20 transition-all duration-300">
+                                <div class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-emerald-500 flex items-center justify-center text-xs font-bold text-emerald-400 mb-2">6</div>
+                                <span class="text-xs text-zinc-400">VIP Оилавий (8 киши)</span>
+                                <span class="text-[10px] mt-1 text-emerald-500 font-medium">Бўш</span>
+                            </div>
+                        </div>
+
+                        <!-- Bar Counter Side (Interactive design decoration) -->
+                        <div class="flex justify-between items-center text-[11px] tracking-wider text-zinc-500 uppercase border-t border-zinc-900 pt-3">
+                            <span>Кириш Эшиги томон</span>
+                            <span class="px-2.5 py-1 bg-amber-500/10 text-amber-500 rounded-full font-medium">Суши бар стойкаси</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reservation Form (Right) -->
+                <div class="lg:col-span-5 bg-zinc-900/40 border border-zinc-800 rounded-3xl p-6 sm:p-8">
+                    <h3 class="text-xl font-bold text-white mb-6 font-serif">Банд қилиш маълумотлари</h3>
+                    <form id="reservation-form" onsubmit="handleReservationSubmit(event)" class="space-y-4">
+                        <!-- Table Info Indicator -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">Танланган стол:</label>
+                            <input type="text" id="selected-table-input" readonly value="Илтимос, чап томондан стол танланг" class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-amber-400 font-semibold focus:outline-none transition-all">
+                        </div>
+
+                        <!-- Name -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">Исмингиз:</label>
+                            <input type="text" required placeholder="Масалан: Сардор" class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-red-500 transition-all">
+                        </div>
+
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">Телефон рақамингиз:</label>
+                            <input type="tel" required placeholder="+998 (90) 123-45-67" class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-red-500 transition-all">
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">Кун:</label>
+                                <input type="date" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1.5 uppercase tracking-wider">Вақт:</label>
+                                <input type="time" required class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <!-- Submit button -->
+                        <button type="submit" class="w-full mt-4 py-4 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 shadow-lg shadow-red-900/30 hover:shadow-red-900/50 hover:scale-[1.02] transition-all duration-300">
+                            Столни банд этиш
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Sidebar Drawer -->
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-500 ease-in-out flex flex-col justify-between">
+        <!-- Cart Header -->
+        <div class="p-6 border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-red-500"></i>
+                <h3 class="text-lg font-bold text-white font-serif">Харид Савати</h3>
+            </div>
+            <button onclick="toggleCart()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Empty Cart State -->
+            <div id="empty-cart-state" class="flex flex-col items-center justify-center h-full text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-zinc-900 flex items-center justify-center text-zinc-600">
+                    <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                </div>
+                <p class="text-zinc-500 text-sm">Саватчангиз ҳозирча бўш. <br> Бизнинг мазали менюдан танланг.</p>
+                <a href="#menu" onclick="toggleCart()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-zinc-900 border border-zinc-800 hover:border-red-500/50 hover:bg-zinc-800/50 transition-all">
+                    Менюга қайтиш
+                </a>
+            </div>
+            <!-- Dynamic Items go here -->
+        </div>
+
+        <!-- Cart Summary and Checkout -->
+        <div id="cart-footer" class="p-6 border-t border-zinc-800 bg-zinc-900/20 space-y-4 hidden">
+            <div class="space-y-2">
+                <div class="flex justify-between text-sm text-zinc-400">
+                    <span>Жамланма (Оралиқ):</span>
+                    <span id="cart-subtotal" class="text-white">0 сўм</span>
+                </div>
+                <div class="flex justify-between text-sm text-zinc-400">
+                    <span>Элтиб бериш хизмати:</span>
+                    <span class="text-emerald-500 font-medium">БЕПУЛ</span>
+                </div>
+                <div class="flex justify-between items-center pt-2 border-t border-zinc-800">
+                    <span class="text-base font-semibold text-white">Жами тўлов:</span>
+                    <span id="cart-total" class="text-xl font-bold text-red-500 glow-text-red">0 сўм</span>
+                </div>
+            </div>
+
+            <!-- Checkout Form inside Cart Drawer -->
+            <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-3 pt-4 border-t border-zinc-800">
+                <input type="text" id="order-address" required placeholder="Етказиш манзили..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none transition-all">
+                <input type="tel" id="order-phone" required placeholder="Телефон рақам..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none transition-all">
+                <button type="submit" class="w-full py-4 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 active:scale-95 shadow-lg shadow-red-900/20 transition-all duration-300">
+                    Буюртмани тасдиқлаш
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contact & Footer Section -->
+    <section id="contact" class="py-24 border-t border-zinc-900 bg-zinc-950 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <!-- Contact info (Left) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <h2 class="text-3xl font-bold font-serif text-white">Биз билан Боғланиш</h2>
+                    <p class="text-zinc-400 leading-relaxed">
+                        Сизни ўзгача япон муҳитига эга шинам суши баримизда кутамиз. Савол ва таклифлар бўйича исталган вақтда алоқага чиқишингиз мумкин.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center text-red-500">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-zinc-500 uppercase tracking-wider">Манзилимиз:</span>
+                                <span class="text-sm font-medium text-white">Тошкент шаҳар, Навоий кўчаси, 12-уй</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center text-red-500">
+                                <i data-lucide="phone" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-zinc-500 uppercase tracking-wider">Телефон:</span>
+                                <span class="text-sm font-medium text-white">+998 (71) 200-44-55</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-zinc-900 flex items-center justify-center text-red-500">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="block text-xs text-zinc-500 uppercase tracking-wider">Иш Вақти:</span>
+                                <span class="text-sm font-medium text-white">Ҳар куни: 11:00 — 23:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Map Container or Image (Right) -->
+                <div class="lg:col-span-7 bg-zinc-900/30 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <h3 class="text-lg font-semibold text-white mb-2">Харитадаги ўрнимиз</h3>
+                    <!-- SVG Interactive Styled Map Representation -->
+                    <div class="relative w-full aspect-video bg-zinc-950 rounded-2xl border border-zinc-800/80 overflow-hidden flex items-center justify-center">
+                        <!-- Abstract streets visual map -->
+                        <div class="absolute inset-0 opacity-10">
+                            <div class="absolute top-10 left-0 w-full h-1 bg-white"></div>
+                            <div class="absolute top-28 left-0 w-full h-2 bg-white"></div>
+                            <div class="absolute top-44 left-0 w-full h-1 bg-white"></div>
+                            <div class="absolute top-0 left-20 w-1 h-full bg-white"></div>
+                            <div class="absolute top-0 left-52 w-2 h-full bg-white"></div>
+                            <div class="absolute top-0 left-80 w-1 h-full bg-white"></div>
+                        </div>
+                        
+                        <!-- Pulse Locator Center -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <div class="absolute -top-12 px-3 py-1 bg-red-600 text-white text-[11px] font-bold rounded-lg whitespace-nowrap glow-red shadow-lg">
+                                Sakura Sushi Bar шу ерда!
+                            </div>
+                            <span class="relative flex h-8 w-8">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-8 w-8 bg-red-600 items-center justify-center text-white text-xs font-bold glow-red">桜</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="mt-20 pt-8 border-t border-zinc-900 text-center space-y-4">
+                <p class="text-xs text-zinc-500">
+                    &copy; 2026 Sakura Sushi Bar. Барча ҳуқуқлар ҳимояланган. Мазали кун тилаймиз!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom JS Functionality -->
+    <script>
+        // Audio Synthesizer helper to avoid needing external audio files
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playChime(freq, type, duration) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq || 440, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Audio context block prevention fallback
+            }
+        }
+
+        // Play chime sound wrapper
+        function playInteractionSound(soundType) {
+            if (soundType === 'click') {
+                playChime(600, 'sine', 0.1);
+            } else if (soundType === 'add') {
+                playChime(523.25, 'sine', 0.15); // C5
+                setTimeout(() => playChime(659.25, 'sine', 0.2), 100); // E5
+            } else if (soundType === 'success') {
+                playChime(587.33, 'triangle', 0.1); // D5
+                setTimeout(() => playChime(783.99, 'triangle', 0.3), 120); // G5
+            }
+        }
+
+        // Toast system
+        function showNotification(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-start gap-3 p-4 rounded-2xl border bg-zinc-950 shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 max-w-sm ${
+                type === 'success' ? 'border-emerald-500/30 text-emerald-400' : 'border-red-500/30 text-red-400'
+            }`;
+            
+            toast.innerHTML = `
+                <div class="mt-0.5">
+                    <i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white text-sm">${title}</h4>
+                    <p class="text-xs text-zinc-400 mt-1">${message}</p>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+            
+            // Remove toast after duration
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // Falling Sakura Petals Setup
+        function createSakuraPetals() {
+            const container = document.getElementById('sakura-container');
+            const limit = 30;
+            for (let i = 0; i < limit; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                resetPetal(petal);
+                container.appendChild(petal);
+            }
+        }
+
+        function resetPetal(petal) {
+            const size = Math.random() * 8 + 6;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}%`;
+            petal.style.animationDuration = `${Math.random() * 12 + 8}s`;
+            petal.style.animationDelay = `${Math.random() * -10}s`;
+            petal.style.transform = `rotate(${Math.random() * 360}deg)`;
+        }
+
+        // Menu Data Store
+        const menuData = [
+            { id: 'm1', name: 'Филадельфия Классик', price: 65000, desc: 'Янги лосось балиғи, майин крем-чиз соуси, авокадо ва нори.', category: 'classic', img: '🍣' },
+            { id: 'm2', name: 'Калифорния Тобико', price: 60000, desc: 'Тобико икраси, сурими қисқичбақаси, бодринг ва кунжут.', category: 'classic', img: '🍱' },
+            { id: 'm3', name: 'Аждаҳо Премиум (Unagi)', price: 95000, desc: 'Тўйимли угорь балиғи, унаги соус, кунжут ва авокадо аралашмаси.', category: 'premium', img: '🐉' },
+            { id: 'm4', name: 'Қовурилган Темпура', price: 70000, desc: 'Қарсилдоқ клярда қовурилган иссиқ ролл, лосось ва пишлоқ билан.', category: 'premium', img: '🍤' },
+            { id: 'm5', name: 'Саке Нигири (2 дона)', price: 35000, desc: 'Янги кесилган премиум лосось ва мазали япон гуручи.', category: 'nigiri', img: '🍙' },
+            { id: 'm6', name: 'Магуро Суши (2 дона)', price: 40000, desc: 'Энг сара тунец балиғидан тайёрланган анъанавий нигири суши.', category: 'nigiri', img: '🥢' },
+            { id: 'm7', name: 'Сенча Кўк Чойи', price: 15000, desc: 'Классик япон кўк чойи, хотиржамлик бахш этувчи маза.', category: 'drinks', img: '🍵' },
+            { id: 'm8', name: 'Малина Грейпфрут Лимонад', price: 25000, desc: 'Муздек серкучлик берувчи лимонад, янги мевалар билан.', category: 'drinks', img: '🍹' }
+        ];
+
+        // Active State of App
+        let cart = [];
+        let selectedTableId = null;
+
+        // Render Menu Section
+        function renderMenu(category = 'all') {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+            
+            const filtered = category === 'all' ? menuData : menuData.filter(item => item.category === category);
+            
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-zinc-900/50 border border-zinc-800 rounded-3xl p-6 flex flex-col justify-between hover:border-red-500/30 hover:bg-zinc-800/20 hover:scale-[1.02] transition-all duration-300";
+                
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="h-40 rounded-2xl bg-zinc-950/80 border border-zinc-900 flex items-center justify-center text-5xl select-none">
+                            ${item.img}
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-base font-bold text-white font-serif">${item.name}</h3>
+                            <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-6 border-t border-zinc-900 mt-6">
+                        <span class="text-sm font-extrabold text-white">${item.price.toLocaleString('uz-UZ')} сўм</span>
+                        <button onclick="addToCart('${item.id}')" class="p-2.5 rounded-full bg-zinc-800 hover:bg-red-600 text-zinc-300 hover:text-white transition-all duration-300">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function filterMenu(category) {
+            playInteractionSound('click');
+            // Update tabs visually
+            document.querySelectorAll('.menu-tab').forEach(tab => {
+                tab.className = "menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-700 transition-all duration-300";
+            });
+            const activeTab = document.getElementById(`tab-${category}`);
+            if (activeTab) {
+                activeTab.className = "menu-tab px-6 py-2.5 rounded-full text-sm font-medium bg-red-600 text-white border border-red-600 transition-all duration-300";
+            }
+            renderMenu(category);
+        }
+
+        // Cart management
+        function addToCart(id) {
+            const menuItem = menuData.find(item => item.id === id);
+            if (!menuItem) return;
+
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...menuItem, quantity: 1 });
+            }
+            
+            playInteractionSound('add');
+            updateCartUI();
+            showNotification("Саватча янгиланди", `"${menuItem.name}" муваффақиятли қўшилди.`, "success");
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            playInteractionSound('click');
+            updateCartUI();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (!item) return;
+            item.quantity += change;
+            if (item.quantity <= 0) {
+                removeFromCart(id);
+            } else {
+                playInteractionSound('click');
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartBadge = document.getElementById('cart-badge');
+            const emptyState = document.getElementById('empty-cart-state');
+            const footer = document.getElementById('cart-footer');
+            
+            // Total items quantity count
+            const totalQty = cart.reduce((acc, curr) => acc + curr.quantity, 0);
+            
+            // Update Badge
+            if (totalQty > 0) {
+                cartBadge.innerText = totalQty;
+                cartBadge.classList.remove('scale-0');
+                cartBadge.classList.add('scale-100');
+                emptyState.classList.add('hidden');
+                footer.classList.remove('hidden');
+            } else {
+                cartBadge.classList.add('scale-0');
+                cartBadge.classList.remove('scale-100');
+                emptyState.classList.remove('hidden');
+                footer.classList.add('hidden');
+            }
+
+            // Subtotal
+            const subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
+            document.getElementById('cart-subtotal').innerText = `${subtotal.toLocaleString('uz-UZ')} сўм`;
+            document.getElementById('cart-total').innerText = `${subtotal.toLocaleString('uz-UZ')} сўм`;
+
+            // Clean list except empty state
+            Array.from(cartItemsContainer.children).forEach(child => {
+                if (child !== emptyState) child.remove();
+            });
+
+            // Populate cart list
+            cart.forEach(item => {
+                const row = document.createElement('div');
+                row.className = "flex items-center gap-4 bg-zinc-900/60 border border-zinc-800 p-4 rounded-2xl";
+                row.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl bg-zinc-950 flex items-center justify-center text-2xl select-none">
+                        ${item.img || '🍣'}
+                    </div>
+                    <div class="flex-1 space-y-1">
+                        <h4 class="text-sm font-semibold text-white truncate">${item.name}</h4>
+                        <span class="text-xs text-zinc-500 block">${item.price.toLocaleString('uz-UZ')} сўм</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQuantity('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 hover:bg-zinc-700 transition-colors">
+                            -
+                        </button>
+                        <span class="text-sm font-bold text-white w-6 text-center">${item.quantity}</span>
+                        <button onclick="updateQuantity('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 hover:bg-zinc-700 transition-colors">
+                            +
+                        </button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleCart() {
+            playInteractionSound('click');
+            const drawer = document.getElementById('cart-drawer');
+            drawer.classList.toggle('translate-x-full');
+        }
+
+        // Sushi Builder Simulator Logic
+        function updateBuilder() {
+            // Get selected Base
+            const baseValue = document.querySelector('input[name="base"]:checked').value;
+            const previewBase = document.getElementById('preview-base');
+            const breakdownBase = document.getElementById('breakdown-base');
+            
+            // Highlight wrap visually
+            document.getElementById('label-base-nori').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-transparent cursor-pointer hover:border-zinc-800 transition-all";
+            document.getElementById('label-base-soy').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-transparent cursor-pointer hover:border-zinc-800 transition-all";
+            document.getElementById('label-base-cucumber').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-transparent cursor-pointer hover:border-zinc-800 transition-all";
+
+            let basePrice = 5000;
+            let baseLabel = "Нори плёнка";
+            if (baseValue === 'nori') {
+                previewBase.style.borderColor = "#022c22"; // Deep green nori
+                document.getElementById('label-base-nori').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-red-600 cursor-pointer hover:border-red-500 transition-all";
+            } else if (baseValue === 'soy') {
+                previewBase.style.borderColor = "#fef08a"; // Yellow soy paper
+                basePrice = 8000;
+                baseLabel = "Маменори соя қобиқ";
+                document.getElementById('label-base-soy').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-red-600 cursor-pointer hover:border-red-500 transition-all";
+            } else if (baseValue === 'cucumber') {
+                previewBase.style.borderColor = "#22c55e"; // Fresh green cucumber
+                basePrice = 9000;
+                baseLabel = "Бодринг қобиқ";
+                document.getElementById('label-base-cucumber').className = "relative flex flex-col justify-between p-4 rounded-2xl bg-zinc-900 border-2 border-red-600 cursor-pointer hover:border-red-500 transition-all";
+            }
+            breakdownBase.innerText = `${baseLabel} (+${basePrice.toLocaleString('uz-UZ')} сўм)`;
+
+            // Get selected Fillings
+            const fillings = Array.from(document.querySelectorAll('input[name="fillings"]:checked')).map(el => el.value);
+            const previewSalmon = document.getElementById('preview-filling-salmon');
+            const previewTuna = document.getElementById('preview-filling-tuna');
+            const previewCrab = document.getElementById('preview-filling-crab');
+            const previewCheese = document.getElementById('preview-filling-cheese');
+            const previewAvocado = document.getElementById('preview-filling-avocado');
+            const previewCucumber = document.getElementById('preview-filling-cucumber');
+
+            // Reset visibilities
+            previewSalmon.style.opacity = '0';
+            previewTuna.style.opacity = '0';
+            previewCrab.style.opacity = '0';
+            previewCheese.style.opacity = '0';
+            previewAvocado.style.opacity = '0';
+            previewCucumber.style.opacity = '0';
+
+            let fillingsPrice = 0;
+            let fillingsNames = [];
+
+            fillings.forEach(val => {
+                if (val === 'salmon') { previewSalmon.style.opacity = '0.85'; fillingsPrice += 12000; fillingsNames.push("Лосось"); }
+                if (val === 'tuna') { previewTuna.style.opacity = '0.85'; fillingsPrice += 14000; fillingsNames.push("Тунец"); }
+                if (val === 'crab') { previewCrab.style.opacity = '1'; fillingsPrice += 9000; fillingsNames.push("Қисқичбақа"); }
+                if (val === 'cheese') { previewCheese.style.opacity = '1'; fillingsPrice += 7000; fillingsNames.push("Крем-пишлоқ"); }
+                if (val === 'avocado') { previewAvocado.style.opacity = '0.9'; fillingsPrice += 6000; fillingsNames.push("Авокадо"); }
+                if (val === 'cucumber') { previewCucumber.style.opacity = '0.9'; fillingsPrice += 4000; fillingsNames.push("Бодринг"); }
+            });
+
+            document.getElementById('breakdown-fillings').innerText = fillingsNames.length > 0 ? fillingsNames.join(', ') : 'Йўқ';
+
+            // Get selected Toppings
+            const toppings = Array.from(document.querySelectorAll('input[name="toppings"]:checked')).map(el => el.value);
+            const previewSesame = document.getElementById('preview-topping-sesame');
+            const previewTobiko = document.getElementById('preview-topping-tobiko');
+            const previewUnagi = document.getElementById('preview-topping-unagi');
+
+            previewSesame.style.opacity = '0';
+            previewTobiko.style.opacity = '0';
+            previewUnagi.style.opacity = '0';
+
+            let toppingsPrice = 0;
+            let toppingsNames = [];
+
+            toppings.forEach(val => {
+                if (val === 'sesame') { previewSesame.style.opacity = '1'; toppingsPrice += 2000; toppingsNames.push("Кунжут"); }
+                if (val === 'tobiko') { previewTobiko.style.opacity = '1'; toppingsPrice += 6000; toppingsNames.push("Тобико"); }
+                if (val === 'spicy') { toppingsPrice += 3000; toppingsNames.push("Спайси соус"); }
+                if (val === 'unagi') { previewUnagi.style.opacity = '1'; toppingsPrice += 3000; toppingsNames.push("Унаги соус"); }
+            });
+
+            document.getElementById('breakdown-toppings').innerText = toppingsNames.length > 0 ? toppingsNames.join(', ') : 'Йўқ';
+
+            // Calculate total price for builder
+            const total = basePrice + fillingsPrice + toppingsPrice;
+            document.getElementById('builder-total').innerText = `${total.toLocaleString('uz-UZ')} сўм`;
+        }
+
+        function addBuiltRollToCart() {
+            const baseValue = document.querySelector('input[name="base"]:checked').value;
+            const fillings = Array.from(document.querySelectorAll('input[name="fillings"]:checked')).map(el => el.value);
+            const toppings = Array.from(document.querySelectorAll('input[name="toppings"]:checked')).map(el => el.value);
+
+            // Compute values same as UI
+            let basePrice = baseValue === 'nori' ? 5000 : (baseValue === 'soy' ? 8000 : 9000);
+            let fillingsPrice = fillings.reduce((acc, curr) => {
+                const prices = { salmon: 12000, tuna: 14000, crab: 9000, cheese: 7000, avocado: 6000, cucumber: 4000 };
+                return acc + (prices[curr] || 0);
+            }, 0);
+            let toppingsPrice = toppings.reduce((acc, curr) => {
+                const prices = { sesame: 2000, tobiko: 6000, spicy: 3000, unagi: 3000 };
+                return acc + (prices[curr] || 0);
+            }, 0);
+
+            const total = basePrice + fillingsPrice + toppingsPrice;
+            const rollName = "Менинг Роллим " + (fillings.length > 0 ? `(${fillings.map(f => f.toUpperCase()).join('-')})` : "(Содда)");
+
+            const customId = `custom-${Date.now()}`;
+            const customRoll = {
+                id: customId,
+                name: rollName,
+                price: total,
+                desc: `Индивидуал яратилган суши ролл. База: ${baseValue}.`,
+                category: 'custom',
+                img: '🍣',
+                quantity: 1
+            };
+
+            cart.push(customRoll);
+            playInteractionSound('add');
+            updateCartUI();
+            showNotification("Яратилган Ролл Саватда!", "Ноёб суши роллингиз саватчага муваффақиятли қўшилди.", "success");
+        }
+
+        // Table Selection Logic
+        function selectTable(id) {
+            playInteractionSound('click');
+            selectedTableId = id;
+            
+            // Visual feedback - deselect all first
+            document.querySelectorAll('.table-elem').forEach(el => {
+                el.classList.remove('border-red-500', 'bg-zinc-800/50');
+                el.classList.add('border-red-500/20');
+            });
+
+            // Select active
+            const activeTable = document.getElementById(`table-${id}`);
+            if (activeTable) {
+                activeTable.classList.remove('border-red-500/20');
+                activeTable.classList.add('border-red-500', 'bg-zinc-800/50');
+            }
+
+            // Update Input Form value
+            const input = document.getElementById('selected-table-input');
+            const descriptions = {
+                1: "Стол №1 — Ойна ёнида (2 кишилик шинам бурчак)",
+                2: "Стол №2 — Ойна ёнида (4 кишилик оилавий)",
+                4: "Стол №4 — VIP зона (4 кишилик муҳташам жой)",
+                6: "Стол №6 — Оилавий йирик VIP зона (8 кишилик стол)"
+            };
+            input.value = descriptions[id] || `Стол №${id}`;
+        }
+
+        // Handle Reservation Submit Form
+        function handleReservationSubmit(event) {
+            event.preventDefault();
+            if (!selectedTableId) {
+                showNotification("Хатолик", "Илтимос, банд қилиш учун харитадан стол танланг.", "error");
+                return;
+            }
+            playInteractionSound('success');
+            showNotification("Табриклаймиз!", "Сиз танлаган стол муваффақиятли банд этилди. Тез орада операторимиз боғланади.", "success");
+            // Reset form and UI
+            document.getElementById('reservation-form').reset();
+            selectedTableId = null;
+            document.querySelectorAll('.table-elem').forEach(el => {
+                el.classList.remove('border-red-500', 'bg-zinc-800/50');
+                el.classList.add('border-red-500/20');
+            });
+            document.getElementById('selected-table-input').value = "Илтимос, чап томондан стол танланг";
+        }
+
+        // Handle Checkout Form
+        function handleCheckout(event) {
+            event.preventDefault();
+            if (cart.length === 0) {
+                showNotification("Хатолик", "Саватча бўш, буюртма бериш учун таом танланг.", "error");
+                return;
+            }
+            playInteractionSound('success');
+            showNotification("Буюртма Қабул Қилинди", "Буюртмангиз ошхонага юборилди. Иссиққина ҳолда куриерларимиз тез фурсатда етказади.", "success");
+            cart = [];
+            updateCartUI();
+            toggleCart();
+            document.getElementById('checkout-form').reset();
+        }
+
+        // Toggle Mobile Menu Action
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.toggle('hidden');
+            
+            if (menu.classList.contains('hidden')) {
+                icon.setAttribute('data-lucide', 'menu');
+            } else {
+                icon.setAttribute('data-lucide', 'x');
+            }
+            lucide.createIcons();
+        }
+
+        // Start animation loop on window loading
+        window.onload = function () {
+            createSakuraPetals();
+            renderMenu('all');
+            updateBuilder(); // Initialize preview build values
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
